@@ -421,3 +421,74 @@ def http_lire(ctx, url, nom=None):
     if len(texte) > 60:
         texte = texte[:57] + "..."
     ctx.vers_interface.put(("message", f"{nom} : {texte}" if nom else texte or "(réponse vide)"))
+
+
+# --- KNX (domotique, via knxd) ----------------------------------------------------------------
+# Reprend Commandes.py : `knxtool groupswrite ip: 6/0/8 1` allume le groupe 6/0/8, `... 0` l'éteint.
+# Adresse de groupe sur 3 niveaux : principal (0-31) / médian (0-7) / sous-groupe (0-255).
+# Sans knxtool (ex : sur un PC sans knxd), les actions sont simulées dans la console.
+KNX_URL = "ip:"          # connexion au démon knxd local ; ex : "ip:192.168.1.50" pour un knxd distant
+KNX_DELAI_S = 3.0
+_knx_simule = None       # True une fois qu'on a constaté que knxtool est absent
+
+
+def _groupe_knx(texte):
+    """'6/0/8' -> '6/0/8'. Lève ValueError."""
+    m = re.fullmatch(r"(\d{1,2})/(\d)/(\d{1,3})", str(texte).strip())
+    if not m or not (int(m.group(1)) <= 31 and int(m.group(2)) <= 7 and int(m.group(3)) <= 255):
+        raise ValueError(f"adresse de groupe KNX « {texte} » invalide (ex : 6/0/8 ; max 31/7/255)")
+    return "/".join(str(int(g)) for g in m.groups())
+
+
+def _verifier_knx(avec_valeur):
+    def verifier(args, menus):
+        try:
+            _groupe_knx(args[0])
+            if avec_valeur:
+                _nombre(args[1], "la valeur", 0, 63)
+                if not args[1].isdigit():
+                    raise ValueError(f"la valeur doit être un entier entre 0 et 63 (reçu « {args[1]} »)")
+        except ValueError as e:
+            return str(e)
+        return None
+    return verifier
+
+
+def _knx_ecrire(groupe, valeur, texte):
+    """Envoie `valeur` (0-63, ex : 1 = allumer, 0 = éteindre) sur l'adresse de groupe."""
+    global _knx_simule
+    groupe = _groupe_knx(groupe)
+    if _knx_simule:
+        print(f"[KNX simulé] {groupe} <- {valeur} ({texte})")
+        return
+    try:
+        res = subprocess.run(["knxtool", "groupswrite", KNX_URL, groupe, str(valeur)],
+                             capture_output=True, text=True, timeout=KNX_DELAI_S)
+    except FileNotFoundError:
+        print("[KNX] knxtool non installé : actions KNX simulées.")
+        _knx_simule = True
+        print(f"[KNX simulé] {groupe} <- {valeur} ({texte})")
+        return
+    except subprocess.TimeoutExpired:
+        raise ErreurAction(f"KNX {groupe} : pas de réponse du bus")
+    if res.returncode != 0:  # ex : knxd arrêté, passerelle IP débranchée
+        detail = (res.stderr or res.stdout).strip().splitlines()
+        print(f"[KNX] {groupe} : {detail[-1] if detail else res.returncode}")
+        raise ErreurAction("Bus KNX non connecté")
+    print(f"[KNX] {groupe} <- {valeur} ({texte})")
+
+
+@action("knx_allumer", "knx_allumer 6/0/8   (envoie 1 sur l'adresse de groupe)", verifier=_verifier_knx(False))
+def knx_allumer(ctx, groupe):
+    _knx_ecrire(groupe, 1, "allumer")
+
+
+@action("knx_eteindre", "knx_eteindre 6/0/8   (envoie 0 sur l'adresse de groupe)", verifier=_verifier_knx(False))
+def knx_eteindre(ctx, groupe):
+    _knx_ecrire(groupe, 0, "éteindre")
+
+
+@action("knx_ecrire", "knx_ecrire 6/0/8 1   (valeur entière de 0 à 63)", verifier=_verifier_knx(True))
+def knx_ecrire(ctx, groupe, valeur):
+    _knx_ecrire(groupe, int(valeur), "écrire")
+
