@@ -7,6 +7,9 @@
 #   * L'indentation se fait avec des ESPACES (jamais de tabulation).
 #   * Tout ce qui suit un # est un commentaire.
 #   * Oui / non s'écrivent : oui, non
+#   * Le fichier est relu dès qu'il est enregistré, sans relancer le programme (sauf camera et
+#     resolution_camera). S'il contient une erreur, elle s'affiche dans la console et l'ancienne
+#     configuration reste active.
 # =============================================================================================
 
 # ---- Écran ------------------------------------------------------------------------------------
@@ -14,7 +17,7 @@ ecran:
   plein_ecran: oui
   taille_fenetre: [1280, 720]    # largeur, hauteur (si pas en plein écran)
   grille: 2x2                    # lignes x colonnes de boutons centraux : 2x2 ou 2x3
-  largeur_bandes: 15             # largeur de chaque bande latérale, en % de la largeur de l'écran
+  largeur_bandes: 12             # largeur de chaque bande latérale, en % de la largeur de l'écran
   zone_morte:                    # zone centrale où le regard ne déclenche rien
     largeur: 30                  # en % de la largeur de l'écran
     hauteur: 40                  # en % de la hauteur de l'écran

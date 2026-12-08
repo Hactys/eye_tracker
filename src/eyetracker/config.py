@@ -9,6 +9,7 @@ import difflib
 import json
 import os
 import re
+import time
 import tomllib
 from dataclasses import dataclass, field
 from types import SimpleNamespace
@@ -330,3 +331,35 @@ def charger(chemin):
     obj = _en_objet(cfg)
     obj.menus = menus
     return obj
+
+
+class Surveillant:
+    """Rechargement à chaud : surveille le fichier de configuration (date de modification et taille,
+    relues au plus toutes les `periode` secondes) et le recharge quand il change.
+
+    verifier(now) renvoie la nouvelle configuration, ou None si rien n'a changé ; lève ErreurConfig
+    si le fichier modifié est invalide (l'appelant garde alors l'ancienne configuration). Une
+    nouvelle tentative a lieu à la prochaine modification."""
+
+    def __init__(self, chemin, periode=0.5):
+        self.chemin, self.periode = chemin, periode
+        self._signature = self._lire_signature()
+        self._prochaine = 0.0
+
+    def _lire_signature(self):
+        try:
+            st = os.stat(self.chemin)
+        except OSError:  # absent (ou en cours de remplacement par l'éditeur)
+            return None
+        return st.st_mtime_ns, st.st_size
+
+    def verifier(self, now=None):
+        now = time.monotonic() if now is None else now
+        if now < self._prochaine:
+            return None
+        self._prochaine = now + self.periode
+        signature = self._lire_signature()
+        if signature == self._signature or signature is None:
+            return None
+        self._signature = signature
+        return charger(self.chemin)
