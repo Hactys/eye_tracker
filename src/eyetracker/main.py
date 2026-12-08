@@ -1,11 +1,12 @@
 """Interface de sélection par le regard, décrite par un fichier YAML, TOML ou JSON.
 
 Lancement :
-    python -m eyetracker            # utilise config/config.yaml (ou .yml / .toml / .json) du dépôt
-    python main.py mon_layout.toml  # autre fichier de configuration (format déduit de l'extension)
-    python main.py --v2             # eye tracker 3D de utils_v2 (robuste aux mouvements de tête)
+    eyetracker                      # utilise config/config.yaml (ou .yml / .toml / .json) du dépôt
+    eyetracker mon_layout.toml      # autre fichier de configuration (format déduit de l'extension)
+    eyetracker --v2                 # eye tracker 3D de utils_v2 (robuste aux mouvements de tête)
                                     # au lieu du tracker v1 de utils
-    python main.py --souris         # le regard est remplacé par la souris (tester un layout sans caméra)
+    eyetracker --souris             # le regard est remplacé par la souris (tester un layout sans caméra)
+    (équivalent : python -m eyetracker ...)
 
 Touches : C = calibrer | Espace = recentrer (regarde le centre) | R = reset calibration |
           F = plein écran | D = image caméra (debug) | Échap = quitter (ou annuler la calibration)
