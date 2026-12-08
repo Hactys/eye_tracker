@@ -1,7 +1,18 @@
-./venv/
-./models/
-./__pycache__/
-*.pyc
+# Environnements virtuels
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Tests
+.pytest_cache/
+.coverage
+htmlcov/
 
 # Voix Piper : le modèle .onnx est volumineux, à télécharger (voir config/config.yaml)
 *.onnx
