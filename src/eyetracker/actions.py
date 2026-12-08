@@ -633,19 +633,22 @@ def can_lire(ctx, identifiant, nom=None):
 
 
 # --- Configuration des actions ----------------------------------------------------------------
-# Remplie par config.charger() AVANT l'analyse des menus, pour que les vérificateurs puissent
-# signaler les erreurs dès le chargement.
+# Remplie par config.charger() AVANT l'analyse des menus, pour que les vérificateurs (destinataire
+# Telegram connu, jeton présent...) puissent signaler les erreurs dès le chargement.
 _voix = {"piper": "piper", "modele": "", "vitesse": 1.0, "lecteur": ""}
+_telegram = {"jeton": "", "destinataires": {}}
 
 
 def etat():
     """Copie des réglages actuels, pour pouvoir les restaurer (voir config.charger)."""
-    return {"voix": dict(_voix)}
+    return {"voix": dict(_voix), "telegram": dict(_telegram)}
 
 
-def configurer(voix=None):
+def configurer(voix=None, telegram=None):
     if voix is not None:
         _voix.update(voix)
+    if telegram is not None:
+        _telegram.update(telegram)
 
 
 # --- Synthèse vocale (Piper) ------------------------------------------------------------------
@@ -708,3 +711,71 @@ def parler(ctx, texte):
             raise ErreurAction("Voix : lecture audio impossible")
     print(f"[VOIX] {texte!r}")
 
+
+# --- Telegram (bot) ---------------------------------------------------------------------------
+# 1. Créer un bot avec @BotFather sur Telegram : il donne le jeton (123456:ABC-DEF...).
+# 2. Chaque destinataire envoie un message quelconque au bot (sinon le bot ne peut pas lui écrire),
+#    puis on lit son identifiant (« chat":{"id": ...) sur https://api.telegram.org/bot<JETON>/getUpdates.
+#    Pour un groupe : ajouter le bot au groupe ; l'identifiant est négatif (ex : -1001234567890).
+# 3. Les renseigner dans la section telegram de la configuration. Le jeton peut aussi être donné
+#    par la variable d'environnement TELEGRAM_BOT_TOKEN, pour ne pas l'écrire dans le fichier.
+TELEGRAM_API = "https://api.telegram.org"
+TELEGRAM_DELAI_S = 5.0
+TELEGRAM_TOUS = "tous"
+
+
+def _jeton_telegram():
+    return _telegram["jeton"] or os.environ.get("TELEGRAM_BOT_TOKEN", "")
+
+
+def _verifier_telegram(args, menus):
+    dest = _telegram["destinataires"]
+    if not dest:
+        return "aucun destinataire : renseigne telegram.destinataires dans la configuration"
+    if len(args) > 1 and args[1] != TELEGRAM_TOUS and args[1] not in dest:
+        proches = difflib.get_close_matches(args[1], dest, n=1)
+        aide = f', voulais-tu dire "{proches[0]}" ?' if proches else f" (connus : {', '.join(dest)}, {TELEGRAM_TOUS})"
+        return f'destinataire « {args[1]} » inconnu{aide}'
+    if not args[0].strip():
+        return "le message est vide"
+    if not _jeton_telegram():
+        return "jeton du bot absent : telegram.jeton ou variable d'environnement TELEGRAM_BOT_TOKEN"
+    return None
+
+
+def _envoyer_telegram(chat_id, texte):
+    url = f"{TELEGRAM_API}/bot{_jeton_telegram()}/sendMessage"
+    corps = json.dumps({"chat_id": chat_id, "text": texte}).encode()
+    req = urllib.request.Request(url, data=corps, method="POST",
+                                 headers={"Content-Type": "application/json", "User-Agent": "eye-tracker"})
+    try:
+        with urllib.request.urlopen(req, timeout=TELEGRAM_DELAI_S) as rep:
+            rep.read()
+    except urllib.error.HTTPError as e:
+        try:
+            detail = json.loads(e.read().decode("utf-8", "replace")).get("description", "")
+        except ValueError:
+            detail = ""
+        print(f"[TELEGRAM] erreur {e.code} : {detail}")  # jamais l'URL : elle contient le jeton
+        if e.code in (401, 404):  # 404 : jeton mal formé
+            raise ErreurAction("Telegram : jeton du bot refusé")
+        if e.code in (400, 403):
+            raise ErreurAction("Telegram : destinataire injoignable (a-t-il écrit au bot ?)")
+        raise ErreurAction(f"Telegram : erreur {e.code}")
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        print(f"[TELEGRAM] api.telegram.org injoignable : {getattr(e, 'reason', e)}")
+        raise ErreurAction("Telegram injoignable (connexion Internet ?)")
+
+
+@action("telegram", 'telegram "message"   ou   telegram "message" Famille   (ou « tous » ; défaut : 1er destinataire)',
+        verifier=_verifier_telegram)
+def telegram(ctx, message, destinataire=None):
+    dest = _telegram["destinataires"]
+    if destinataire == TELEGRAM_TOUS:
+        noms = list(dest)
+    else:
+        noms = [destinataire or next(iter(dest))]
+    for nom in noms:
+        _envoyer_telegram(dest[nom], message)
+        print(f"[TELEGRAM] -> {nom} : {message!r}")
+    ctx.vers_interface.put(("message", "Message envoyé" if len(noms) == 1 else f"Message envoyé ({len(noms)})"))

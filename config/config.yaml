@@ -63,6 +63,18 @@ voix:
   vitesse: 1.0                   # 0.25 à 4 : plus haut = parle plus vite
   lecteur: ""                    # programme qui joue le son ; vide = pw-play, paplay ou aplay
 
+# ---- Telegram (action « telegram ») -----------------------------------------------------------
+#  1. Crée un bot avec @BotFather sur Telegram : il donne le jeton.
+#  2. Chaque destinataire écrit d'abord un message au bot (sinon le bot ne peut pas lui écrire),
+#     puis son identifiant se lit sur https://api.telegram.org/bot<JETON>/getUpdates (« chat": {"id": ...).
+#     Groupe : ajoute le bot au groupe, l'identifiant est négatif (ex : -1001234567890).
+telegram:
+  jeton: ""                      # vide = variable d'environnement TELEGRAM_BOT_TOKEN (évite d'écrire le secret ici)
+  destinataires:                 # Nom: identifiant ; le premier est le destinataire par défaut
+    Victor: 6829864250
+    # Famille: 123456789
+    # Aidants: -1001234567890
+
 # ---- Menus ------------------------------------------------------------------------------------
 #  Chaque menu est une liste de boutons ; « principal » est affiché au démarrage.
 #  Les boutons remplissent la grille dans le sens de lecture, page par page ; les bandes
@@ -114,8 +126,10 @@ voix:
 #    can_envoyer 123#01FF00    même chose, syntaxe de cansend (identifiant étendu : 1ABCDEF0#...)
 #    can_lire 123 "Capteur"    attend une trame de cet identifiant (2 s max) et affiche ses octets
 #
-#  Synthèse vocale (section voix ci-dessus) :
+#  Synthèse vocale et messages (sections voix et telegram ci-dessus) :
 #    parler "J'ai soif"        prononce le texte avec Piper
+#    telegram "J'ai besoin d'aide"            envoie au premier destinataire
+#    telegram "J'ai besoin d'aide" Famille    envoie à un destinataire précis (ou « tous »)
 #  Si une action échoue (appareil injoignable...), un message s'affiche et la suite de la liste
 #  d'actions du bouton n'est pas exécutée.
 menus:
@@ -124,8 +138,9 @@ menus:
       action: touches CTRL+C
     - texte: Coller
       action: touches CTRL+V
-    - texte: Écrire bonjour
-      action: ecrire "Bonjour, comment ça va ?"
+    - texte: Parler
+      action: ouvrir Parler
+      couleur: turquoise
     - texte: Raccourcis
       action: ouvrir Raccourcis
       couleur: violet
@@ -141,6 +156,25 @@ menus:
       action: touches RETOUR_ARRIERE
     - texte: Tout sélectionner et copier
       action: touches CTRL+A CTRL+C
+
+  Parler:
+    - texte: J'ai soif
+      action: 
+      - parler "J'ai soif"
+      - telegram "J'ai soif"
+    - texte: J'ai faim
+      action: 
+      - parler "J'ai faim"
+      - telegram "J'ai faim"
+    - texte: Merci
+      action: 
+      - parler "Merci beaucoup"
+      - telegram "Merci beaucoup"
+    - texte: Appeler à l'aide
+      action:
+        - parler "J'ai besoin d'aide"
+        - telegram "J'ai besoin d'aide" tous
+      couleur: rouge
 
   Raccourcis:
     - texte: Annuler
