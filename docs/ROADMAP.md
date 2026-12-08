@@ -45,9 +45,11 @@ qu'un `print` : les boutons `touches` et `ecrire` n'ont aucun effet.
 
 - [x] Fusionner `main.py` et `main_v2.py` : un seul point d'entrée, tracker v1 par défaut, `--v2` pour le tracker v2
 - [ ] Sortir `Navigation`, `Selecteur`, `TrackerSouris` dans leur propre module
-- [ ] Ajouter `requirements.txt` / `pyproject.toml` (mediapipe, opencv, pygame, numpy, pyyaml, gpiozero optionnel)
-- [ ] Ajouter `__pycache__/` au `.gitignore`
-- [ ] Tests unitaires sur ce qui se teste sans caméra : lecture de config, analyse des actions, géométrie (`umeyama`, pose de tête)
+- [x] Structure de projet : package `src/eyetracker/`, `config/`, `models/`, `tests/`, `docs/`, prototypes archivés dans `prototypes/`, `pyproject.toml`
+- [x] Ajouter `pyproject.toml` (dépendances, extras `voix` / `raspberry` / `dev`, commande `eyetracker`)
+- [x] Ajouter `__pycache__/` au `.gitignore`
+- [x] Tests unitaires : lecture de config, analyse des actions, filtre One Euro (`tests/`)
+- [ ] Tests de la géométrie v2 (`umeyama`, pose de tête)
 
 ## Priorité 4 — Déploiement Raspberry Pi
 

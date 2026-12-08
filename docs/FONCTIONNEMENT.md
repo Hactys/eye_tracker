@@ -74,14 +74,14 @@ Résultat : un `attendre 2` dans un bouton ne fige pas l'interface, et une calib
 ## 2. Lancer le programme
 
 ```bash
-cd src
-python -m eyetracker            # config/config.yaml (ou .yml/.toml/.json), tracker v1
-python main.py --v2             # tracker v2 (modèle 3D, robuste aux mouvements de tête)
-python main.py mon_layout.toml  # autre fichier de configuration
-python main.py --souris         # la souris remplace le regard (tester un layout sans caméra)
+pip install -e ".[dev]"         # une fois, depuis la racine du dépôt (dans le venv)
+eyetracker                      # config/config.yaml (ou .yml/.toml/.json), tracker v1
+eyetracker --v2                 # tracker v2 (modèle 3D, robuste aux mouvements de tête)
+eyetracker mon_layout.toml      # autre fichier de configuration
+eyetracker --souris             # la souris remplace le regard (tester un layout sans caméra)
 ```
 
-Dépendances : `mediapipe`, `opencv-python`, `numpy`, `pygame`, `pyyaml`, et `gpiozero` en option sur Raspberry Pi. `tomllib` impose Python ≥ 3.11.
+`python -m eyetracker` est équivalent. Dépendances (déclarées dans `pyproject.toml`) : `mediapipe`, `opencv-contrib-python`, `numpy`, `pygame-ce`, `PyYAML` ; en option `piper-tts` (extra `voix`) et `gpiozero` (extra `raspberry`). `tomllib` impose Python ≥ 3.11.
 
 Au démarrage, `main()` :
 
@@ -809,4 +809,4 @@ Ces fichiers sont les étapes qui ont mené à `src/eyetracker/`. Ils ne sont pl
 - **En-tête comptée comme première ligne** : pour `zone_at`, regarder la bande d'en-tête au-dessus d'une case de la première ligne vise cette case.
 - **Erreur inattendue dans une séquence** : une `ErreurAction` interrompt la séquence, mais une autre exception (bug, programme introuvable pour `lancer`…) affiche « Erreur : … » et **laisse continuer** les étapes suivantes.
 - **Géométrie supposée** : champ de la caméra de 60°, IPD de 6,3 cm, rayon du globe de 1,15 cm, écran dans le plan de la caméra. La calibration en corrige une partie (focale, inclinaison de l'écran, gains), mais une webcam très grand-angle ou un écran très éloigné de la caméra dégradent le résultat.
-- **Pas de fichier de dépendances ni de tests** : voir la [ROADMAP](ROADMAP.md).
+- **Tests limités** : `tests/` couvre la configuration, l'analyse des actions et le filtre One Euro, pas encore les trackers ni l'interface.
