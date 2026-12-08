@@ -17,7 +17,7 @@ ecran:
   plein_ecran: oui
   taille_fenetre: [1280, 720]    # largeur, hauteur (si pas en plein écran)
   grille: 2x2                    # lignes x colonnes de boutons centraux : 2x2 ou 2x3
-  largeur_bandes: 12             # largeur de chaque bande latérale, en % de la largeur de l'écran
+  largeur_bandes: 12               # largeur de chaque bande latérale, en % de la largeur de l'écran
   zone_morte:                    # zone centrale où le regard ne déclenche rien
     largeur: 30                  # en % de la largeur de l'écran
     hauteur: 40                  # en % de la hauteur de l'écran
@@ -136,7 +136,7 @@ telegram:
 menus:
   principal:
     - texte: Copier
-      action: touches CTRL+C
+      action: touches CTRL+C 
     - texte: Coller
       action: touches CTRL+V
     - texte: Parler
@@ -162,19 +162,19 @@ menus:
     - texte: J'ai soif
       action: 
       - parler "J'ai soif"
-      - telegram "J'ai soif"
+      # - telegram "J'ai soif"
     - texte: J'ai faim
       action: 
       - parler "J'ai faim"
-      - telegram "J'ai faim"
+      # - telegram "J'ai faim"
     - texte: Merci
       action: 
       - parler "Merci beaucoup"
-      - telegram "Merci beaucoup"
+      # - telegram "Merci beaucoup"
     - texte: Appeler à l'aide
       action:
         - parler "J'ai besoin d'aide"
-        - telegram "J'ai besoin d'aide" tous
+        # - telegram "J'ai besoin d'aide" tous
       couleur: rouge
 
   Raccourcis:
