@@ -13,12 +13,15 @@ fournir un `verifier(args, menus)` qui renvoie un message d'erreur ou None.
 import difflib
 import inspect
 import json
+import os
 import queue
 import re
 import shlex
+import shutil
 import socket
 import struct
 import subprocess
+import tempfile
 import threading
 import time
 import warnings
@@ -627,3 +630,81 @@ def can_lire(ctx, identifiant, nom=None):
         except OSError as e:
             raise ErreurAction(f"Bus CAN : lecture impossible ({e.strerror or e})")
     ctx.vers_interface.put(("message", f"{nom} : {_hex(donnees[:longueur]) or '(vide)'}"))
+
+
+# --- Configuration des actions ----------------------------------------------------------------
+# Remplie par config.charger() AVANT l'analyse des menus, pour que les vérificateurs puissent
+# signaler les erreurs dès le chargement.
+_voix = {"piper": "piper", "modele": "", "vitesse": 1.0, "lecteur": ""}
+
+
+def etat():
+    """Copie des réglages actuels, pour pouvoir les restaurer (voir config.charger)."""
+    return {"voix": dict(_voix)}
+
+
+def configurer(voix=None):
+    if voix is not None:
+        _voix.update(voix)
+
+
+# --- Synthèse vocale (Piper) ------------------------------------------------------------------
+# Piper (https://github.com/OHF-Voice/piper1-gpl) tourne hors ligne, y compris sur Raspberry Pi.
+# Installation : pip install piper-tts, puis une voix française, ex :
+#   python -m piper.download_voices fr_FR-siwis-medium
+# (ou télécharger fr_FR-siwis-medium.onnx + .onnx.json depuis huggingface.co/rhasspy/piper-voices).
+# Le texte est synthétisé dans un .wav temporaire puis joué par pw-play, paplay ou aplay.
+# Sans piper installé, l'action est simulée dans la console.
+PIPER_DELAI_S = 30.0
+LECTEURS = ("pw-play", "paplay", "aplay")
+_piper_simule = None     # True une fois qu'on a constaté que piper est absent
+_voix_verrou = threading.Lock()
+
+
+def _lecteur():
+    if _voix["lecteur"]:
+        return shlex.split(_voix["lecteur"])
+    for nom in LECTEURS:
+        if shutil.which(nom):
+            return [nom]
+    raise ErreurAction("Aucun lecteur audio (pw-play, paplay ou aplay)")
+
+
+@action("parler", 'parler "texte à prononcer"   (synthèse vocale Piper)')
+def parler(ctx, texte):
+    global _piper_simule
+    if _piper_simule is None and not shutil.which(shlex.split(_voix["piper"])[0]):
+        print("[VOIX] piper non installé : synthèse vocale simulée.")
+        _piper_simule = True
+    if _piper_simule:
+        print(f"[VOIX simulée] {texte!r}")
+        return
+    modele = _voix["modele"]
+    if not modele:
+        raise ErreurAction("Voix : réglage voix.modele vide")
+    if not os.path.isfile(modele):
+        raise ErreurAction("Voix : modèle Piper introuvable")
+    with _voix_verrou, tempfile.TemporaryDirectory(prefix="voix-") as dossier:
+        wav = os.path.join(dossier, "parole.wav")
+        argv = shlex.split(_voix["piper"]) + ["-m", modele, "-f", wav,
+                                              "--length_scale", f"{1 / _voix['vitesse']:.3f}"]
+        try:
+            res = subprocess.run(argv, input=texte, capture_output=True, text=True, timeout=PIPER_DELAI_S)
+        except FileNotFoundError:
+            print("[VOIX] piper non installé : synthèse vocale simulée.")
+            _piper_simule = True
+            print(f"[VOIX simulée] {texte!r}")
+            return
+        except subprocess.TimeoutExpired:
+            raise ErreurAction("Voix : Piper ne répond pas")
+        if res.returncode != 0 or not os.path.isfile(wav):
+            detail = (res.stderr or res.stdout).strip().splitlines()
+            print(f"[VOIX] piper : {detail[-1] if detail else res.returncode}")
+            raise ErreurAction("Voix : échec de la synthèse")
+        try:
+            subprocess.run(_lecteur() + [wav], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+        except (OSError, subprocess.CalledProcessError) as e:
+            print(f"[VOIX] lecture : {e}")
+            raise ErreurAction("Voix : lecture audio impossible")
+    print(f"[VOIX] {texte!r}")
+

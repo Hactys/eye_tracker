@@ -2,3 +2,6 @@
 ./models/
 ./__pycache__/
 *.pyc
+
+# Voix Piper : le modèle .onnx est volumineux, à télécharger (voir config/config.yaml)
+*.onnx

@@ -53,6 +53,12 @@ DEFAUTS = {
         "recalibration_points_max": 20,
         "recalibration_fenetre": 0.5,
     },
+    "voix": {
+        "piper": "piper",
+        "modele": "",
+        "vitesse": 1.0,
+        "lecteur": "",
+    },
 }
 
 # (min, max) pour les valeurs numériques
@@ -74,6 +80,7 @@ BORNES = {
     "avance.recalibration_oubli": (0, 1),
     "avance.recalibration_points_max": (1, 200),
     "avance.recalibration_fenetre": (0.05, 5),
+    "voix.vitesse": (0.25, 4),
 }
 CHOIX = {"ecran.theme": ("sombre", "clair")}
 
@@ -324,9 +331,17 @@ def charger(chemin):
         erreurs.append(f"ecran.couleur_accent : {e}")
         cfg["ecran"]["couleur_accent"] = lire_couleur(DEFAUTS["ecran"]["couleur_accent"])
     dossier = os.path.dirname(os.path.abspath(chemin))
+    if cfg["voix"]["modele"]:
+        cfg["voix"]["modele"] = os.path.join(dossier, os.path.expanduser(cfg["voix"]["modele"]))
+        if not os.path.isfile(cfg["voix"]["modele"]):
+            erreurs.append(f'voix.modele : fichier introuvable « {cfg["voix"]["modele"]} »')
+    # avant les menus : l'action parler s'en sert
+    precedent = actions.etat()
+    actions.configurer(voix=cfg["voix"])
     menus = _lire_menus(brut.get("menus"), dossier, cfg["reglages"], erreurs)
 
     if erreurs:
+        actions.configurer(**precedent)  # rechargement à chaud : l'ancienne configuration reste active
         raise ErreurConfig(f"{len(erreurs)} erreur(s) dans {chemin} :\n  - " + "\n  - ".join(erreurs))
     obj = _en_objet(cfg)
     obj.menus = menus
