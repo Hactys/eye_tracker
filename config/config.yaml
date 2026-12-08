@@ -45,7 +45,7 @@ avance:
   filtre_stabilite: 0.6          # plus bas = curseur plus stable mais plus lent
   filtre_reactivite: 3.0         # plus haut = curseur plus réactif lors des grands mouvements
   delai_perte_regard: 0.5        # secondes sans visage détecté avant d'annuler la sélection en cours
-  # Recalibration au clic (main_v2) : chaque clic sur une case devient un point de calibration,
+  # Recalibration au clic (trackers v1 et v2) : chaque clic sur une case devient un point de calibration,
   # placé entre le centre de la case et l'endroit où était le regard.
   recalibration_clic: oui         # activer / désactiver
   recalibration_part_centre: 0.65 # 0 à 1 : 1 = centre de la case, 0 = position du regard au clic
