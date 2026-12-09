@@ -16,3 +16,6 @@ htmlcov/
 
 # Voix Piper : le modèle .onnx est volumineux, à télécharger (voir config/config.yaml)
 *.onnx
+
+# Résultats du banc de mesure
+resultats_banc/
