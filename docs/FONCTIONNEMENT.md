@@ -952,8 +952,8 @@ Ces fichiers sont les étapes qui ont mené à `src/eyetracker/`. Ils ne sont pl
 | --- | --- |
 | [prototypes/main.py](../prototypes/main.py) | Premier prototype **sans calibration** : grille 3×3. La position de l'iris dans l'orbite (ratio entre les coins et les paupières) est seuillée directement en zones (`H_SPLITS`, `V_SPLITS`), avec une moyenne exponentielle (0,35) et une fixation de 0,8 s. Suppose une tête immobile. |
 | [prototypes/test_xav.py](../prototypes/test_xav.py) | Tracker « précision » autonome : repère de l'œil, blendshapes, compensation de la tête, calibration 16 points + ridge + LOPO, One Euro, gel au clignement. `src/eyetracker/utils.py` en est la version découpée en briques réutilisables. |
-| [prototypes/landmarks_visu.py](../prototypes/landmarks_visu.py) |
-| [prototypes/Commandes.py](../prototypes/Commandes.py) | Premières commandes KNX (`knxtool groupswrite`) codées en dur, remplacées par les actions `knx_*`. | Affiche en direct les landmarks MediaPipe sur l'image de la webcam (outil de visualisation). |
+| [prototypes/landmarks_visu.py](../prototypes/landmarks_visu.py) | Affiche en direct les landmarks MediaPipe sur l'image de la webcam (outil de visualisation). |
+| [prototypes/Commandes.py](../prototypes/Commandes.py) | Premières commandes KNX (`knxtool groupswrite`) codées en dur, remplacées par les actions `knx_*`. | 
 
 ---
 
