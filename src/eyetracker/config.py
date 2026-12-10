@@ -385,8 +385,8 @@ def valider(brut, chemin):
     dossier = os.path.dirname(os.path.abspath(chemin))
     if cfg["voix"]["modele"]:
         cfg["voix"]["modele"] = os.path.join(dossier, os.path.expanduser(cfg["voix"]["modele"]))
-        if not os.path.isfile(cfg["voix"]["modele"]):
-            erreurs.append(f'voix.modele : fichier introuvable « {cfg["voix"]["modele"]} »')
+        if not os.path.isfile(cfg["voix"]["modele"]):  # voix facultative : simulée, pas une erreur
+            print(f'[VOIX] modèle introuvable « {cfg["voix"]["modele"]} » : synthèse vocale simulée.')
     # avant les menus : les vérificateurs des actions parler / telegram s'en servent
     precedent = actions.etat()
     actions.configurer(voix=cfg["voix"], telegram=cfg["telegram"])

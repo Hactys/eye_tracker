@@ -68,8 +68,9 @@ avance:
   sauvegarder_calibration: oui
 
 # ---- Synthèse vocale (Piper, action « parler ») ------------------------------------------------
-#  Installation : pip install piper-tts   puis   python -m piper.download_voices fr_FR-siwis-medium
-#  (sans piper installé, « parler » s'affiche seulement dans la console)
+#  Facultatif. Installation : uv sync --extra voix   puis télécharger la voix :
+#    uv run python -m piper.download_voices fr_FR-siwis-medium --data-dir models/voix
+#  (sans piper ou sans modèle, « parler » s'affiche seulement dans la console)
 voix:
   piper: piper                   # commande qui lance Piper (ex : "python -m piper" ou /opt/piper/piper)
   modele: "../models/voix/fr_FR-siwis-medium.onnx"        # fichier .onnx de la voix (chemin relatif à ce fichier)

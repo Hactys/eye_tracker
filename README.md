@@ -21,6 +21,12 @@ simulées dans la console.
 | `voix` | action `parler` (synthèse vocale Piper) | `uv sync --extra voix` |
 | `raspberry` | actions GPIO (gpiozero) | `uv sync --extra raspberry` |
 
+Voix française pour `parler` (fichier `.onnx` non versionné) :
+
+```bash
+uv run python -m piper.download_voices fr_FR-siwis-medium --data-dir models/voix
+```
+
 Python ≥ 3.11 (3.13 par défaut, voir `.python-version`). Le modèle MediaPipe
 (`models/face_landmarker.task`) est téléchargé automatiquement s'il manque.
 

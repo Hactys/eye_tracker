@@ -99,3 +99,9 @@ def test_lire_couleur_nommee():
 def test_lire_couleur_invalide():
     with pytest.raises(ValueError):
         config.lire_couleur("pas-une-couleur")
+
+
+def test_modele_de_voix_absent_n_est_pas_une_erreur(tmp_path):
+    chemin = tmp_path / "config.yaml"
+    chemin.write_text('voix:\n  modele: absent.onnx\nmenus:\n  principal:\n    - texte: Bonjour\n      action: parler "Bonjour"\n')
+    assert "principal" in config.charger(str(chemin)).menus

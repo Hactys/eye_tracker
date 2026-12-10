@@ -659,7 +659,7 @@ def configurer(voix=None, telegram=None):
 #   python -m piper.download_voices fr_FR-siwis-medium
 # (ou télécharger fr_FR-siwis-medium.onnx + .onnx.json depuis huggingface.co/rhasspy/piper-voices).
 # Le texte est synthétisé dans un .wav temporaire puis joué par pw-play, paplay ou aplay.
-# Sans piper installé, l'action est simulée dans la console.
+# Sans piper installé ou sans modèle de voix, l'action est simulée dans la console.
 PIPER_DELAI_S = 30.0
 LECTEURS = ("pw-play", "paplay", "aplay")
 _piper_simule = None     # True une fois qu'on a constaté que piper est absent
@@ -681,14 +681,10 @@ def parler(ctx, texte):
     if _piper_simule is None and not shutil.which(shlex.split(_voix["piper"])[0]):
         print("[VOIX] piper non installé : synthèse vocale simulée.")
         _piper_simule = True
-    if _piper_simule:
+    modele = _voix["modele"]
+    if _piper_simule or not modele or not os.path.isfile(modele):  # voix non installée
         print(f"[VOIX simulée] {texte!r}")
         return
-    modele = _voix["modele"]
-    if not modele:
-        raise ErreurAction("Voix : réglage voix.modele vide")
-    if not os.path.isfile(modele):
-        raise ErreurAction("Voix : modèle Piper introuvable")
     with _voix_verrou, tempfile.TemporaryDirectory(prefix="voix-") as dossier:
         wav = os.path.join(dossier, "parole.wav")
         argv = shlex.split(_voix["piper"]) + ["-m", modele, "-f", wav,

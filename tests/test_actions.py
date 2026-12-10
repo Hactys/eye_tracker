@@ -34,3 +34,10 @@ def test_analyser_actions_invalides(texte, message):
 def test_est_navigation():
     assert actions.est_navigation([("touches", ["CTRL+C"]), ("ouvrir", ["Raccourcis"])])
     assert not actions.est_navigation([("touches", ["CTRL+C"])])
+
+
+def test_parler_sans_modele_est_simule(capsys):
+    """La voix est facultative : sans modèle, « parler » est simulé au lieu d'échouer."""
+    actions.configurer(voix={"modele": ""})
+    actions.parler(None, "Bonjour")
+    assert "[VOIX simulée]" in capsys.readouterr().out

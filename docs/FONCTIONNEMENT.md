@@ -847,18 +847,18 @@ sudo modprobe vcan && sudo ip link add dev can0 type vcan && sudo ip link set ca
 
 ### 11.9 Synthèse vocale (Piper)
 
-[Piper](https://github.com/OHF-Voice/piper1-gpl) fonctionne hors ligne, y compris sur Raspberry Pi :
+[Piper](https://github.com/OHF-Voice/piper1-gpl) fonctionne hors ligne, y compris sur Raspberry Pi. Il est facultatif :
 
 ```bash
-pip install piper-tts
-python -m piper.download_voices fr_FR-siwis-medium   # crée fr_FR-siwis-medium.onnx + .onnx.json
+uv sync --extra voix
+uv run python -m piper.download_voices fr_FR-siwis-medium --data-dir models/voix   # .onnx (non versionné, ~60 Mo)
 ```
 
-puis `voix.modele: fr_FR-siwis-medium.onnx` dans la configuration (le `.onnx.json` doit être à côté).
+La configuration par défaut pointe déjà vers `models/voix/fr_FR-siwis-medium.onnx` (le `.onnx.json` doit être à côté).
 
 - `parler` lance `piper -m MODELE -f fichier.wav --length_scale 1/vitesse` avec le texte sur l'entrée standard, puis joue le `.wav` (dossier temporaire supprimé ensuite). Un verrou empêche deux phrases de se chevaucher.
 - Piper recharge le modèle à chaque phrase : compter environ une seconde de latence sur Raspberry Pi 4.
-- Si la commande `piper` est introuvable, l'action est **simulée** dans la console. Un modèle absent, un échec de synthèse ou de lecture lèvent `ErreurAction` (« Voix : … »).
+- Si la commande `piper` ou le modèle de voix sont introuvables, l'action est **simulée** dans la console ; un modèle absent n'est pas une erreur de configuration (simple avertissement au chargement). Un échec de synthèse ou de lecture lève `ErreurAction` (« Voix : … »).
 
 ### 11.10 Telegram
 
