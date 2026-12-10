@@ -79,14 +79,14 @@ Résultat : un `attendre 2` dans un bouton ne fige pas l'interface, et une calib
 ## 2. Lancer le programme
 
 ```bash
-pip install -e ".[dev]"         # une fois, depuis la racine du dépôt (dans le venv)
-eyetracker                      # config/config.yaml (ou .yml/.toml/.json), tracker v1
-eyetracker --v2                 # tracker v2 (modèle 3D, robuste aux mouvements de tête)
-eyetracker mon_layout.toml      # autre fichier de configuration
-eyetracker --souris             # la souris remplace le regard (tester un layout sans caméra)
+uv sync                             # une fois, depuis la racine du dépôt (--all-extras : tout)
+uv run eyetracker                   # config/config.yaml (ou .yml/.toml/.json), tracker v1
+uv run eyetracker --v2              # tracker v2 (modèle 3D, robuste aux mouvements de tête)
+uv run eyetracker mon_layout.toml   # autre fichier de configuration
+uv run eyetracker --souris          # la souris remplace le regard (tester un layout sans caméra)
 ```
 
-`python -m eyetracker` est équivalent. Dépendances (déclarées dans `pyproject.toml`) : `mediapipe`, `opencv-contrib-python`, `numpy`, `pygame-ce`, `PyYAML` ; en option `piper-tts` (extra `voix`) et `gpiozero` (extra `raspberry`). `tomllib` impose Python ≥ 3.11.
+`uv run python -m eyetracker` est équivalent. Dépendances (déclarées dans `pyproject.toml`, versions figées dans `uv.lock`) : `mediapipe`, `opencv-contrib-python`, `numpy`, `pygame-ce`, `PyYAML` ; `pytest` dans le groupe `dev`. Les fonctionnalités annexes sont facultatives et simulées dans la console si elles manquent : `piper-tts` (extra `voix`), `gpiozero` (extra `raspberry`). `tomllib` impose Python ≥ 3.11.
 
 Au démarrage, `main()` :
 

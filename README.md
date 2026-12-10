@@ -6,25 +6,35 @@ fixation, actions clavier, GPIO, HTTP, KNX, CAN, synthèse vocale et Telegram.
 
 ## Installation
 
+Avec [uv](https://docs.astral.sh/uv/) (il installe lui-même la bonne version de Python) :
+
 ```bash
-python -m venv venv
-source venv/bin/activate
-pip install -e ".[dev]"            # + ".[voix,raspberry]" pour Piper et gpiozero
+uv sync                  # eye tracker + outils de test, dans .venv/
+uv sync --all-extras     # tout installer, fonctionnalités annexes comprises
 ```
 
-Python ≥ 3.11. Le modèle MediaPipe (`models/face_landmarker.task`) est téléchargé
-automatiquement s'il manque.
+Les fonctionnalités annexes sont facultatives : sans elles, les actions correspondantes sont
+simulées dans la console.
+
+| Extra | Pour | Installation |
+| --- | --- | --- |
+| `voix` | action `parler` (synthèse vocale Piper) | `uv sync --extra voix` |
+| `raspberry` | actions GPIO (gpiozero) | `uv sync --extra raspberry` |
+
+Python ≥ 3.11 (3.13 par défaut, voir `.python-version`). Le modèle MediaPipe
+(`models/face_landmarker.task`) est téléchargé automatiquement s'il manque.
 
 ## Utilisation
 
 ```bash
-eyetracker                      # config/config.yaml, tracker v1
-eyetracker --v2                 # tracker v2 (modèle 3D, robuste aux mouvements de tête)
-eyetracker mon_layout.toml      # autre fichier de configuration
-eyetracker --souris             # la souris remplace le regard (test sans caméra)
+uv run eyetracker                   # config/config.yaml, tracker v1
+uv run eyetracker --v2              # tracker v2 (modèle 3D, robuste aux mouvements de tête)
+uv run eyetracker mon_layout.toml   # autre fichier de configuration
+uv run eyetracker --souris          # la souris remplace le regard (test sans caméra)
 ```
 
-`python -m eyetracker` est équivalent.
+`uv run python -m eyetracker` est équivalent ; après `source .venv/bin/activate`, `eyetracker`
+suffit.
 
 ### Éditeur de configuration
 
@@ -78,7 +88,7 @@ ré-analysent avec `--analyser`.
 ## Tests
 
 ```bash
-pytest
+uv run pytest
 ```
 
 ## Structure

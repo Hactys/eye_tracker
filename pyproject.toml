@@ -16,10 +16,15 @@ dependencies = [
     "PyYAML",
 ]
 
+# Fonctionnalités annexes, non nécessaires au suivi du regard ; sans elles, les actions
+# correspondantes sont simulées dans la console. Tout installer : uv sync --all-extras
 [project.optional-dependencies]
-voix = ["piper-tts"]
-raspberry = ["gpiozero"]
-banc = ["matplotlib"]
+voix = ["piper-tts"]          # action « parler » (synthèse vocale hors ligne)
+raspberry = ["gpiozero"]      # actions GPIO sur Raspberry Pi
+banc = ["matplotlib"]         # graphiques du rapport du banc de mesure
+
+# Outils de développement, installés par défaut par « uv sync » (--no-dev pour les exclure)
+[dependency-groups]
 dev = ["pytest"]
 
 [project.scripts]
