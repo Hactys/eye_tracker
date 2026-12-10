@@ -395,6 +395,8 @@ def valider(brut, chemin):
     if erreurs:
         actions.configurer(**precedent)  # rechargement à chaud : l'ancienne configuration reste active
         raise ErreurConfig(f"{len(erreurs)} erreur(s) dans {chemin} :\n  - " + "\n  - ".join(erreurs), erreurs)
+    if actions.telegram_sans_jeton(menus):  # Telegram facultatif : avertissement, pas une erreur
+        print("[TELEGRAM] pas de jeton (telegram.jeton ou TELEGRAM_BOT_TOKEN) : messages non envoyés.")
     obj = _en_objet(cfg)
     obj.menus = menus
     return obj

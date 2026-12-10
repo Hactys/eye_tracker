@@ -78,6 +78,7 @@ voix:
   lecteur: ""                    # programme qui joue le son ; vide = pw-play, paplay ou aplay
 
 # ---- Telegram (action « telegram ») -----------------------------------------------------------
+#  Facultatif : sans jeton, les messages ne sont pas envoyés (avertissement dans la console).
 #  1. Crée un bot avec @BotFather sur Telegram : il donne le jeton.
 #  2. Chaque destinataire écrit d'abord un message au bot (sinon le bot ne peut pas lui écrire),
 #     puis son identifiant se lit sur https://api.telegram.org/bot<JETON>/getUpdates (« chat": {"id": ...).

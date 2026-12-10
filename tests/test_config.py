@@ -6,8 +6,8 @@ from eyetracker.chemins import DOSSIER_CONFIG
 
 @pytest.mark.parametrize("nom", ["config.yaml", "exemples/config.toml", "exemples/config.json"])
 def test_configurations_fournies_valides(nom, monkeypatch):
-    # les boutons « telegram » exigent un jeton ; il n'est jamais écrit dans le dépôt
-    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "123:test")
+    # Telegram est facultatif : les configurations se chargent sans jeton
+    monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)
     cfg = config.charger(str(DOSSIER_CONFIG / nom))
     assert "principal" in cfg.menus
     assert all(isinstance(b, config.Bouton) for b in cfg.menus["principal"])
@@ -105,3 +105,12 @@ def test_modele_de_voix_absent_n_est_pas_une_erreur(tmp_path):
     chemin = tmp_path / "config.yaml"
     chemin.write_text('voix:\n  modele: absent.onnx\nmenus:\n  principal:\n    - texte: Bonjour\n      action: parler "Bonjour"\n')
     assert "principal" in config.charger(str(chemin)).menus
+
+
+def test_telegram_sans_jeton_n_est_pas_une_erreur(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)
+    chemin = tmp_path / "config.yaml"
+    chemin.write_text('telegram:\n  destinataires:\n    Famille: 123456789\n'
+                      'menus:\n  principal:\n    - texte: Aide\n      action: telegram "Aide"\n')
+    assert "principal" in config.charger(str(chemin)).menus
+    assert "pas de jeton" in capsys.readouterr().out

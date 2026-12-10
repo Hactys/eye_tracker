@@ -736,9 +736,13 @@ def _verifier_telegram(args, menus):
         return f'destinataire « {args[1]} » inconnu{aide}'
     if not args[0].strip():
         return "le message est vide"
-    if not _jeton_telegram():
-        return "jeton du bot absent : telegram.jeton ou variable d'environnement TELEGRAM_BOT_TOKEN"
-    return None
+    return None  # jeton absent : pas une erreur, Telegram est facultatif (voir telegram_sans_jeton)
+
+
+def telegram_sans_jeton(menus):
+    """True si un bouton utilise « telegram » alors qu'aucun jeton n'est configuré."""
+    return not _jeton_telegram() and any(nom == "telegram" for boutons in menus.values()
+                                         for b in boutons for nom, _ in b.etapes)
 
 
 def _envoyer_telegram(chat_id, texte):
@@ -768,6 +772,9 @@ def _envoyer_telegram(chat_id, texte):
 @action("telegram", 'telegram "message"   ou   telegram "message" Famille   (ou « tous » ; défaut : 1er destinataire)',
         verifier=_verifier_telegram)
 def telegram(ctx, message, destinataire=None):
+    if not _jeton_telegram():
+        print(f"[TELEGRAM simulé, pas de jeton] {message!r}")
+        raise ErreurAction("Telegram non configuré : message non envoyé")
     dest = _telegram["destinataires"]
     if destinataire == TELEGRAM_TOUS:
         noms = list(dest)

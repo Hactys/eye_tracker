@@ -671,7 +671,7 @@ Il est redessiné entièrement à chaque image : fond uni, cercle-cible dont le 
    - une valeur fausse produit une erreur et reprend la valeur par défaut, pour que la suite de la vérification continue.
 3. **Convertit** `grille` (`"2x3"`, `"2×3"`… lignes et colonnes de 1 à 4) en tuple et `couleur_accent` en `(r, g, b)`. Noms de couleurs acceptés : rouge, vert, bleu, orange, jaune, violet, rose, gris, turquoise, marron, ou `#RRGGBB`.
 4. **Lit les menus** (`_lire_menus`, détaillé ci-dessous).
-   Avant les menus, les sections `voix` et `telegram` sont transmises à `actions.configurer` : les vérificateurs de `parler` et `telegram` s'en servent (destinataire inconnu, jeton absent…). `telegram.destinataires` est lu à part (`_lire_destinataires`) car ses clés sont libres.
+   Avant les menus, les sections `voix` et `telegram` sont transmises à `actions.configurer` : les vérificateurs de `parler` et `telegram` s'en servent (destinataire inconnu…). `telegram.destinataires` est lu à part (`_lire_destinataires`) car ses clés sont libres.
 5. S'il y a des erreurs, lève **une seule** `ErreurConfig` qui les liste **toutes**, avec le chemin exact de chaque clé fautive (`menus.Raccourcis, bouton 2 « Navigateur » : …`).
 6. Sinon, renvoie un objet `SimpleNamespace` : on écrit `cfg.ecran.grille`, `cfg.avance.camera`, `cfg.menus["principal"]`…
 
@@ -868,7 +868,7 @@ Envoi par l'API Bot (`sendMessage`), avec `urllib` : aucune dépendance.
 2. Chaque destinataire écrit d'abord au bot (un bot ne peut pas ouvrir une conversation). Son identifiant se lit dans `https://api.telegram.org/bot<JETON>/getUpdates` (`"chat": {"id": …}`). Pour un groupe, ajouter le bot au groupe : l'identifiant est négatif.
 3. Renseigner `telegram.destinataires`, et le jeton dans `telegram.jeton` ou, de préférence, dans la variable d'environnement `TELEGRAM_BOT_TOKEN`.
 
-- Vérifié au chargement : au moins un destinataire, nom de destinataire connu (avec suggestion), jeton présent.
+- Vérifié au chargement : au moins un destinataire, nom de destinataire connu (avec suggestion). Telegram est facultatif : sans jeton, la configuration se charge quand même avec un avertissement dans la console, et le bouton affiche « Telegram non configuré : message non envoyé ».
 - Délai maximum de 5 s. Le proxy système est utilisé (contrairement à `http_*`, c'est un service Internet).
 - Erreurs : jeton refusé, destinataire injoignable (n'a jamais écrit au bot) ou Internet coupé lèvent `ErreurAction`. L'URL, qui contient le jeton, n'est jamais affichée.
 - En cas de succès, la bulle « Message envoyé » s'affiche.
