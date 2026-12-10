@@ -1,8 +1,12 @@
+
+
 # Eye tracker — sélection par le regard
 
 Interface de sélection par le regard (webcam + MediaPipe) pour piloter un ordinateur ou un
 Raspberry Pi sans les mains : grille de boutons configurable en YAML/TOML/JSON, clic par
 fixation, actions clavier, GPIO, HTTP, KNX, CAN, synthèse vocale et Telegram.
+
+*Un projet de X.C, R.C, V.C, L.M, F.L, A.dL*
 
 ## Installation
 
